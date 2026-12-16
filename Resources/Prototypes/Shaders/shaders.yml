@@ -145,3 +145,9 @@
   id: VacuumDesaturation
   kind: source
   path: "/Textures/Shaders/vacuum_desaturation.swsl"
+  
+
+- type: shader
+  id: Reflection
+  kind: source
+  path: "/Textures/Shaders/reflection.swsl"

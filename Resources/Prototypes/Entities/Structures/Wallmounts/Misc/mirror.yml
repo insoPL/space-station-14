@@ -35,6 +35,7 @@
       - !type:PlaySoundBehavior
         sound:
           collection: MetalGlassBreak
+  - type: Reflection
 
 - type: entity
   parent: Mirror

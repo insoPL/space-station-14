@@ -1,0 +1,44 @@
+light_mode unshaded;
+
+uniform sampler2D SCREEN_TEXTURE;
+uniform highp vec2 MIRROR_UV;
+uniform highp vec2 MIRROR_NORMAL;
+
+void fragment() {
+    highp vec2 screenUv = FRAGCOORD.xy * SCREEN_PIXEL_SIZE;
+    highp vec4 screenColor = zTextureSpec(SCREEN_TEXTURE, screenUv);
+
+    highp bool isWaterMask =
+        screenColor.r < 0.02 &&
+        screenColor.g > 0.1 &&
+        screenColor.b < 0.02 &&
+        screenColor.a > 0.98;
+
+    if (!isWaterMask) {
+        discard;
+    }
+
+    highp float pivotY = 0.39;
+
+    highp vec2 reflectedUv = vec2(
+        screenUv.x,
+        2.0 * pivotY - screenUv.y
+    );
+
+    reflectedUv = clamp(reflectedUv, vec2(0.001), vec2(0.999));
+
+    highp vec4 reflected = zTextureSpec(SCREEN_TEXTURE, reflectedUv);
+
+    highp bool hitGreenMask =
+        reflected.r < 0.02 &&
+        reflected.g > 0.1 &&
+        reflected.b < 0.02;
+
+    if (hitGreenMask) {
+        COLOR = vec4(0.12, 0.32, 0.45, 1.0);
+        return;
+    }
+
+    // water tint
+    COLOR = vec4(reflected.rgb * vec3(0.75, 0.90, 1.0), 1.0);
+}
