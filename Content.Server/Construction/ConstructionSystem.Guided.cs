@@ -1,11 +1,10 @@
 using Content.Server.Construction.Components;
 using Content.Shared.Construction;
+using Content.Shared.Construction.Components;
 using Content.Shared.Construction.Prototypes;
 using Content.Shared.Construction.Steps;
 using Content.Shared.Examine;
 using Content.Shared.Popups;
-using Content.Shared.Verbs;
-using Robust.Shared.Utility;
 
 namespace Content.Server.Construction
 {
@@ -15,13 +14,7 @@ namespace Content.Server.Construction
 
         private readonly Dictionary<ConstructionPrototype, ConstructionGuide> _guideCache = new();
 
-        private void InitializeGuided()
-        {
-            SubscribeNetworkEvent<RequestConstructionGuide>(OnGuideRequested);
-            SubscribeLocalEvent<ConstructionComponent, GetVerbsEvent<Verb>>(AddDeconstructVerb);
-            SubscribeLocalEvent<ConstructionComponent, ExaminedEvent>(HandleConstructionExamined);
-        }
-
+        [SubscribeLocalEvent]
         private void OnGuideRequested(RequestConstructionGuide msg, EntitySessionEventArgs args)
         {
             if (!ProtoMan.TryIndex(msg.ConstructionId, out ConstructionPrototype? prototype))
@@ -31,51 +24,20 @@ namespace Content.Server.Construction
                 RaiseNetworkEvent(new ResponseConstructionGuide(msg.ConstructionId, guide), args.SenderSession.Channel);
         }
 
-        private void AddDeconstructVerb(EntityUid uid, ConstructionComponent component, GetVerbsEvent<Verb> args)
+        [SubscribeLocalEvent]
+        private void OnStartDeconstruction(Entity<ConstructionComponent> ent, ref StartDeconstructionVerbEvent args)
         {
-            if (!args.CanAccess || !args.CanInteract || args.Hands == null)
-                return;
+            SetPathfindingTarget(ent.Owner, ent.Comp.DeconstructionNode, ent.Comp);
 
-            if (component.TargetNode == component.DeconstructionNode ||
-                component.Node == component.DeconstructionNode)
-                return;
-
-            if (!ProtoMan.TryIndex(component.Graph, out ConstructionGraphPrototype? graph))
-                return;
-
-            if (component.DeconstructionNode == null)
-                return;
-
-            if (GetCurrentNode(uid, component) is not { } currentNode)
-                return;
-
-            if (graph.Path(currentNode.Name, component.DeconstructionNode) is not { } path || path.Length == 0)
-                return;
-
-            Verb verb = new();
-            //verb.Category = VerbCategories.Construction;
-            //TODO VERBS add more construction verbs? Until then, removing construction category
-            verb.Text = Loc.GetString("deconstructible-verb-begin-deconstruct");
-            verb.Icon = new SpriteSpecifier.Texture(
-                new("/Textures/Interface/hammer_scaled.svg.192dpi.png"));
-
-            verb.Act = () =>
+            //todo add previoous tests?
+            if (TryComp<ConstructionVerbComponent>(ent.Owner, out var verbComp))
             {
-                SetPathfindingTarget(uid, component.DeconstructionNode, component);
-                if (component.TargetNode == null)
-                {
-                    // Maybe check, but on the flip-side a better solution might be to not make it undeconstructible in the first place, no?
-                    _popup.PopupEntity(Loc.GetString("deconstructible-verb-activate-no-target-text"), uid, uid);
-                }
-                else
-                {
-                    _popup.PopupEntity(Loc.GetString("deconstructible-verb-activate-text"), args.User, args.User);
-                }
-            };
-
-            args.Verbs.Add(verb);
+                verbComp.DeconstructionVerbShow = false;
+                Dirty(ent.Owner, verbComp);
+            }
         }
 
+        [SubscribeLocalEvent]
         private void HandleConstructionExamined(EntityUid uid, ConstructionComponent component, ExaminedEvent args)
         {
             using (args.PushGroup(nameof(ConstructionComponent)))

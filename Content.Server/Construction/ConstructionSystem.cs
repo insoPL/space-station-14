@@ -1,6 +1,7 @@
 using Content.Server.Construction.Components;
 using Content.Server.Stack;
 using Content.Shared.Construction;
+using Content.Shared.Construction.Components;
 using Content.Shared.DoAfter;
 using JetBrains.Annotations;
 using Robust.Server.Containers;
@@ -27,7 +28,6 @@ namespace Content.Server.Construction
 
             InitializeComputer();
             InitializeGraphs();
-            InitializeGuided();
             InitializeInteractions();
             InitializeInitial();
             InitializeMachines();
@@ -73,10 +73,13 @@ namespace Content.Server.Construction
 
                 UpdatePathfinding(ent, graph, node, targetNode, edge, construction);
             }
+
         }
 
         private void OnConstructionStartup(EntityUid uid, ConstructionComponent construction, ComponentStartup args)
         {
+            EnsureComp<ConstructionVerbComponent>(uid);
+
             if (GetCurrentNode(uid, construction) is not {} node)
                 return;
 
