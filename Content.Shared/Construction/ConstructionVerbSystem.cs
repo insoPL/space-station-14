@@ -3,36 +3,34 @@ using Content.Shared.Popups;
 using Content.Shared.Verbs;
 using Robust.Shared.Utility;
 
-namespace Content.Shared.Construction
+namespace Content.Shared.Construction;
+
+public sealed partial class ConstructionVerbSystem : EntitySystem
 {
-    public partial class ConstructionVerbSystem : EntitySystem
+    [Dependency] private SharedPopupSystem _popupSystem = default!;
+
+    [SubscribeLocalEvent]
+    private void AddDeconstructVerb(EntityUid uid, ConstructionVerbComponent component, GetVerbsEvent<Verb> args)
     {
-        [Dependency] protected SharedTransformSystem TransformSystem = default!;
-        [Dependency] private SharedPopupSystem _popupSystem = default!;
+        if (!args.CanAccess || !args.CanInteract || args.Hands == null || !component.DeconstructionVerbShow)
+            return;
 
-        [SubscribeLocalEvent]
-        private void AddDeconstructVerb(EntityUid uid, ConstructionVerbComponent component, GetVerbsEvent<Verb> args)
+        Verb verb = new();
+
+        verb.Text = Loc.GetString("deconstructible-verb-begin-deconstruct");
+        verb.Icon = new SpriteSpecifier.Texture(
+            new("/Textures/Interface/hammer_scaled.svg.192dpi.png"));
+
+        verb.Act = () =>
         {
-            if (!args.CanAccess || !args.CanInteract || args.Hands == null || !component.DeconstructionVerbShow)
-                return;
+            _popupSystem.PopupEntity(Loc.GetString("deconstructible-verb-activate-text"), args.User, args.User);
+            var ev = new StartDeconstructionVerbEvent();
+            RaiseLocalEvent(uid, ref ev);
+        };
 
-            Verb verb = new();
-
-            verb.Text = Loc.GetString("deconstructible-verb-begin-deconstruct");
-            verb.Icon = new SpriteSpecifier.Texture(
-                new("/Textures/Interface/hammer_scaled.svg.192dpi.png"));
-
-            verb.Act = () =>
-            {
-                _popupSystem.PopupEntity(Loc.GetString("deconstructible-verb-activate-text"), args.User, args.User);
-                var ev = new StartDeconstructionVerbEvent();
-                RaiseLocalEvent(uid, ref ev);
-            };
-
-            args.Verbs.Add(verb);
-        }
+        args.Verbs.Add(verb);
     }
-
-    [ByRefEvent]
-    public record struct StartDeconstructionVerbEvent;
 }
+
+[ByRefEvent]
+public record struct StartDeconstructionVerbEvent;
