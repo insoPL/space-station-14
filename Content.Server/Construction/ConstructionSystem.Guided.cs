@@ -5,6 +5,18 @@ using Content.Shared.Construction.Prototypes;
 using Content.Shared.Construction.Steps;
 using Content.Shared.Examine;
 using Content.Shared.Popups;
+/*
+potential verb bugs:
+if during decon one entity changes into another
+table->table frame
+wall->girder
+"component.TargetNode == component.DeconstructionNode" node "start" 
+2nd still have decon verb
+
+spears have decon verb
+            if (graph.Path(currentNode.Name, component.DeconstructionNode) is not { } path || path.Length == 0)
+                return;// this stops spear decon
+*/
 
 namespace Content.Server.Construction
 {
