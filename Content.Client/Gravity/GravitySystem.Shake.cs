@@ -16,11 +16,7 @@ public sealed partial class GravitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedCameraRecoilSystem _sharedCameraRecoil = default!;
 
-    private void InitializeShake()
-    {
-        SubscribeLocalEvent<GravityShakeComponent, ComponentInit>(OnShakeInit);
-    }
-
+    [SubscribeLocalEvent]
     private void OnShakeInit(EntityUid uid, GravityShakeComponent component, ComponentInit args)
     {
         var localPlayer = _playerManager.LocalEntity;

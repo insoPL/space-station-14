@@ -159,6 +159,9 @@ public sealed partial class ServerPowerChargeSystem : PowerChargeSystem
             {
                 UpdateState(ent);
                 updateUI = true;
+
+                var eventArgs = new ChargedMachineChargeLevelChangedEvent();
+                RaiseLocalEvent(uid, ref eventArgs);
             }
 
             if (updateUI)
@@ -281,5 +284,20 @@ public sealed partial class ServerPowerChargeSystem : PowerChargeSystem
     }
 }
 
-[ByRefEvent] public record struct ChargedMachineActivatedEvent;
-[ByRefEvent] public record struct ChargedMachineDeactivatedEvent;
+/// <summary>
+/// Event raised when an entity is exhaling
+/// </summary>
+[ByRefEvent]
+public record struct ChargedMachineActivatedEvent;
+
+/// <summary>
+/// Event raised when an entity is exhaling
+/// </summary>
+[ByRefEvent]
+public record struct ChargedMachineDeactivatedEvent;
+
+/// <summary>
+/// Event raised when an entity is exhaling
+/// </summary>
+[ByRefEvent]
+public record struct ChargedMachineChargeLevelChangedEvent;
