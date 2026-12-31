@@ -8,6 +8,7 @@ public sealed partial class GravityGeneratorSystem : SharedGravityGeneratorSyste
 {
     [Dependency] private GravitySystem _gravitySystem = default!;
     [Dependency] private SharedPointLightSystem _lights = default!;
+
     [Dependency] private EntityQuery<GravityComponent> _gravityQuery;
     [Dependency] private EntityQuery<PowerChargeComponent> _powerChargeQuery;
 
@@ -31,7 +32,7 @@ public sealed partial class GravityGeneratorSystem : SharedGravityGeneratorSyste
 
         var xform = Transform(ent);
 
-        if (_gravityQuery.TryComp(xform.ParentUid, out GravityComponent? gravity))
+        if (_gravityQuery.TryComp(xform.ParentUid, out var gravity))
         {
             _gravitySystem.EnableGravity(xform.ParentUid, gravity);
         }
@@ -45,7 +46,7 @@ public sealed partial class GravityGeneratorSystem : SharedGravityGeneratorSyste
 
         var xform = Transform(ent);
 
-        if (_gravityQuery.TryComp(xform.ParentUid, out GravityComponent? gravity))
+        if (_gravityQuery.TryComp(xform.ParentUid, out var gravity))
         {
             _gravitySystem.RefreshGravity(xform.ParentUid, gravity);
         }
@@ -54,7 +55,7 @@ public sealed partial class GravityGeneratorSystem : SharedGravityGeneratorSyste
     [SubscribeLocalEvent]
     private void OnParentChanged(EntityUid uid, GravityGeneratorComponent component, ref EntParentChangedMessage args)
     {
-        if (component.GravityActive && _gravityQuery.TryComp(args.OldParent, out GravityComponent? gravity))
+        if (component.GravityActive && _gravityQuery.TryComp(args.OldParent, out var gravity))
         {
             _gravitySystem.RefreshGravity(args.OldParent.Value, gravity);
         }
