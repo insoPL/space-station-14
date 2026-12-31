@@ -285,19 +285,19 @@ public sealed partial class ServerPowerChargeSystem : PowerChargeSystem
 }
 
 /// <summary>
-/// Event raised when an entity is exhaling
+/// Event raised when machine is fully charged, this triggers activation of the machine
 /// </summary>
 [ByRefEvent]
 public record struct ChargedMachineActivatedEvent;
 
 /// <summary>
-/// Event raised when an entity is exhaling
+/// Event raised when machine is fully discharged, this triggers deactivation of the machine
 /// </summary>
 [ByRefEvent]
 public record struct ChargedMachineDeactivatedEvent;
 
 /// <summary>
-/// Event raised when an entity is exhaling
+/// Event raised every tick if machine is actively charging or dicharging.
 /// </summary>
 [ByRefEvent]
 public record struct ChargedMachineChargeLevelChangedEvent;
