@@ -9,20 +9,18 @@ public sealed partial class GravityGeneratorSystem : SharedGravityGeneratorSyste
     [Dependency] private GravitySystem _gravitySystem = default!;
     [Dependency] private SharedPointLightSystem _lights = default!;
     [Dependency] private EntityQuery<GravityComponent> _gravityQuery;
+    [Dependency] private EntityQuery<PowerChargeComponent> _powerChargeQuery;
 
     [SubscribeLocalEvent]
     private void OnChargeChanged(Entity<GravityGeneratorComponent> ent, ref ChargedMachineChargeLevelChangedEvent args)
     {
-        var query = EntityQueryEnumerator<GravityGeneratorComponent, PowerChargeComponent>();
-        while (query.MoveNext(out var uid, out var grav, out var charge))
-        {
-            if (!_lights.TryGetLight(uid, out var pointLight))
-                continue;
 
-            _lights.SetEnabled(uid, charge.Charge > 0, pointLight);
-            _lights.SetRadius(uid, MathHelper.Lerp(grav.LightRadiusMin, grav.LightRadiusMax, charge.Charge),
-                pointLight);
-        }
+        if (!_lights.TryGetLight(ent, out var pointLight) || !_powerChargeQuery.TryComp(ent, out var powerCharge))
+            return;
+
+        _lights.SetEnabled(ent, powerCharge.Charge > 0, pointLight);
+        _lights.SetRadius(ent, MathHelper.Lerp(ent.Comp.LightRadiusMin, ent.Comp.LightRadiusMax, powerCharge.Charge),
+            pointLight);
     }
 
     [SubscribeLocalEvent]
