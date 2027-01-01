@@ -46,7 +46,7 @@ public sealed partial class GravitySystem : SharedGravitySystem
     [SubscribeLocalEvent]
     private void OnGravityInit(EntityUid uid, GravityComponent component, ComponentInit args)
     {
-        RefreshGravity(uid);
+        RefreshGravity(uid, component);
     }
 
     /// <summary>
